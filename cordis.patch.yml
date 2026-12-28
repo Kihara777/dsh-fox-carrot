@@ -1,0 +1,4 @@
+# dsh-fox-carrot bundle patch
+- insert:
+    - id: fox-carrot
+      name: './lib/index.js'

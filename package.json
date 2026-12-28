@@ -1,0 +1,16 @@
+{
+  "name": "@kihara777/dsh-fox-carrot",
+  "version": "1.0.0",
+  "description": "DeepSeek Harness plugin: 狐萝卜 (fox carrot) — hang a goal with an interactive max-rounds question and let DSH goal rounds auto-continue.",
+  "license": "SEE LICENSE IN LICENSE",
+  "type": "module",
+  "repository": { "type": "git", "url": "https://github.com/Kihara777/dsh-fox-carrot.git" },
+  "homepage": "https://github.com/Kihara777/dsh-fox-carrot#readme",
+  "keywords": ["deepseek-harness", "dsh-plugin", "goal", "fox-carrot"],
+  "main": "./lib/index.js",
+  "exports": { ".": "./lib/index.js", "./package.json": "./package.json", "./icon": "./icon.svg" },
+  "files": ["lib/", "skills/", "cordis.patch.yml", "README.md", "LICENSE", "icon.svg"],
+  "dsh": { "bundle": { "patch": "./cordis.patch.yml" } },
+  "scripts": { "test": "node --test test/*.test.mjs" },
+  "engines": { "node": ">=24" }
+}
