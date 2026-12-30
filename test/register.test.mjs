@@ -6,9 +6,18 @@ function setup({ answer } = {}) {
   const tools = new Map();
   const asked = [];
   const created = [];
+  const registeredSkills = [];
   const ctx = {
     tools: { register(tool) { tools.set(tool.name, tool); return () => {}; } },
-    skills: { registerProvider() { return () => {}; } },
+    skills: {
+      registerProvider(create) {
+        // DSH 的真实签名是 registerProvider(create)：它把 create 当工厂调用。
+        // 传对象进来会得到「create is not a function」（2026-12-28 起每次都发生）。
+        if (typeof create !== 'function') throw new TypeError('create is not a function');
+        registeredSkills.push(create({ signal: new AbortController().signal, invalidate() {} }));
+        return () => {};
+      },
+    },
     userQuestions: {
       async ask(request) {
         asked.push(request);
@@ -20,8 +29,11 @@ function setup({ answer } = {}) {
       create(agent, request) { created.push({ agent, request }); return { id: 'goal-fox-1', ...request }; },
     },
   };
-  registerFoxCarrot(ctx, {}, { defineTool: (d) => d });
-  return { ctx, tools, asked, created };
+  registerFoxCarrot(ctx, {}, {
+    defineTool: (d) => d,
+    skillProvider: { name: 'fox-carrot', list: async () => [], get: async () => ({}) },
+  });
+  return { ctx, tools, asked, created, registeredSkills };
 }
 
 const exec = () => ({ agent: { id: 'agent-1' }, signal: new AbortController().signal });
@@ -52,4 +64,11 @@ test('unknown answer refuses to create a goal', async () => {
   const out = await env.tools.get('fox_carrot').execute({ objective: 'z' }, exec());
   assert.equal(env.created.length, 0);
   assert.match(out, /没有读懂/);
+});
+
+test('skill provider is registered as a factory (DSH registerProvider(create))', () => {
+  const env = setup();
+  assert.equal(env.registeredSkills.length, 1);
+  assert.equal(env.registeredSkills[0].name, 'fox-carrot');
+  assert.equal(typeof env.registeredSkills[0].get, 'function');
 });
